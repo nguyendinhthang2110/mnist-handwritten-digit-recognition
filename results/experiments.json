@@ -1,0 +1,1627 @@
+{
+  "project": "Nhận dạng chữ số viết tay trên bộ dữ liệu thực tế MNIST (10 phiên bản mô hình)",
+  "framework": "PyTorch 2.15.0+cpu",
+  "device": "cpu",
+  "seed": 42,
+  "total_runtime_seconds": 3692.71,
+  "dataset_info": {
+    "source": "torchvision.datasets.MNIST (tương đương keras.datasets.mnist / mnist_784)",
+    "image_shape": [
+      1,
+      28,
+      28
+    ],
+    "pixel_range": [
+      0.0,
+      1.0
+    ],
+    "split_method": "StratifiedShuffleSplit (seed=42) trên 60.000 ảnh gốc; giữ nguyên 10.000 ảnh Test độc lập",
+    "zero_data_leakage_verified": true,
+    "train_size": 50000,
+    "val_size": 10000,
+    "test_size": 10000,
+    "class_distribution": {
+      "train": {
+        "0": 4936,
+        "1": 5618,
+        "2": 4965,
+        "3": 5109,
+        "4": 4868,
+        "5": 4518,
+        "6": 4932,
+        "7": 5221,
+        "8": 4876,
+        "9": 4957
+      },
+      "val": {
+        "0": 987,
+        "1": 1124,
+        "2": 993,
+        "3": 1022,
+        "4": 974,
+        "5": 903,
+        "6": 986,
+        "7": 1044,
+        "8": 975,
+        "9": 992
+      },
+      "test": {
+        "0": 980,
+        "1": 1135,
+        "2": 1032,
+        "3": 1010,
+        "4": 982,
+        "5": 892,
+        "6": 958,
+        "7": 1028,
+        "8": 974,
+        "9": 1009
+      }
+    }
+  },
+  "best_model_summary": {
+    "selection_criterion": "Highest Validation Accuracy (tie-breaker: Lowest Validation Loss)",
+    "model_name": "AF 1.0",
+    "short_title": "Lightweight Residual CNN (ResNet-style)",
+    "weights_path": "models/best_mnist_model.pt",
+    "best_val_accuracy": 0.995,
+    "test_metrics": {
+      "test_accuracy": 0.9955,
+      "test_accuracy_percent": 99.55,
+      "macro_f1_score": 0.995504,
+      "avg_inference_time_ms_per_image": 0.32983
+    }
+  },
+  "experiments": [
+    {
+      "stt": 1,
+      "model_name": "A 1.0",
+      "short_title": "MLP Baseline",
+      "trainable_params": 101770,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.001,
+        "batch_size": 128,
+        "epochs": 10,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: MLP 1 lớp ẩn (784 -> 128 -> 10), kích hoạt ReLU | Optimizer: Adam (lr=0.001) | Batch size: 128 | Epochs: 10 | Không chuẩn hóa/Dropout"
+      },
+      "best_epoch": 9,
+      "best_val_accuracy": 0.971,
+      "best_val_loss": 0.099428,
+      "training_time_seconds": 9.58,
+      "test_metrics": {
+        "test_accuracy": 0.9749,
+        "test_accuracy_percent": 97.49,
+        "macro_f1_score": 0.974766,
+        "avg_inference_time_ms_per_image": 0.00725
+      },
+      "note": "Mô hình cơ sở (Baseline): mạng nơ-ron truyền thẳng phẳng hóa ảnh 28x28 thành vector 784 chiều; tốc độ suy luận cực nhanh nhưng làm mất cấu trúc không gian 2D của nét chữ.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_loss": 0.446061,
+          "train_accuracy": 0.88552,
+          "val_loss": 0.264105,
+          "val_accuracy": 0.9232,
+          "epoch_seconds": 0.601
+        },
+        {
+          "epoch": 2,
+          "lr": 0.001,
+          "train_loss": 0.21336,
+          "train_accuracy": 0.93884,
+          "val_loss": 0.198624,
+          "val_accuracy": 0.9458,
+          "epoch_seconds": 0.64
+        },
+        {
+          "epoch": 3,
+          "lr": 0.001,
+          "train_loss": 0.156629,
+          "train_accuracy": 0.95444,
+          "val_loss": 0.157138,
+          "val_accuracy": 0.9566,
+          "epoch_seconds": 0.644
+        },
+        {
+          "epoch": 4,
+          "lr": 0.001,
+          "train_loss": 0.123503,
+          "train_accuracy": 0.96424,
+          "val_loss": 0.14284,
+          "val_accuracy": 0.9591,
+          "epoch_seconds": 0.699
+        },
+        {
+          "epoch": 5,
+          "lr": 0.001,
+          "train_loss": 0.099967,
+          "train_accuracy": 0.97156,
+          "val_loss": 0.127221,
+          "val_accuracy": 0.963,
+          "epoch_seconds": 1.01
+        },
+        {
+          "epoch": 6,
+          "lr": 0.001,
+          "train_loss": 0.08362,
+          "train_accuracy": 0.97632,
+          "val_loss": 0.117331,
+          "val_accuracy": 0.9653,
+          "epoch_seconds": 1.664
+        },
+        {
+          "epoch": 7,
+          "lr": 0.001,
+          "train_loss": 0.070971,
+          "train_accuracy": 0.97974,
+          "val_loss": 0.106059,
+          "val_accuracy": 0.9687,
+          "epoch_seconds": 1.117
+        },
+        {
+          "epoch": 8,
+          "lr": 0.001,
+          "train_loss": 0.060354,
+          "train_accuracy": 0.9825,
+          "val_loss": 0.100721,
+          "val_accuracy": 0.9691,
+          "epoch_seconds": 1.345
+        },
+        {
+          "epoch": 9,
+          "lr": 0.001,
+          "train_loss": 0.051857,
+          "train_accuracy": 0.98514,
+          "val_loss": 0.099428,
+          "val_accuracy": 0.971,
+          "epoch_seconds": 0.936
+        },
+        {
+          "epoch": 10,
+          "lr": 0.001,
+          "train_loss": 0.044251,
+          "train_accuracy": 0.98764,
+          "val_loss": 0.095924,
+          "val_accuracy": 0.9709,
+          "epoch_seconds": 0.917
+        }
+      ]
+    },
+    {
+      "stt": 2,
+      "model_name": "A 1.1",
+      "short_title": "Deep MLP (256-128, Tuned LR)",
+      "trainable_params": 235146,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.0005,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: MLP 2 lớp ẩn (784 -> 256 -> 128 -> 10), ReLU | Optimizer: Adam (lr=0.0005) | Batch size: 128 | Epochs: 15"
+      },
+      "best_epoch": 13,
+      "best_val_accuracy": 0.9787,
+      "best_val_loss": 0.077736,
+      "training_time_seconds": 20.41,
+      "test_metrics": {
+        "test_accuracy": 0.9806,
+        "test_accuracy_percent": 98.06,
+        "macro_f1_score": 0.980526,
+        "avg_inference_time_ms_per_image": 0.00857
+      },
+      "note": "Tăng độ sâu lên 2 lớp ẩn (256-128) kết hợp giảm learning rate xuống 0.0005 và kéo dài 15 epochs giúp biểu diễn phi tuyến tốt hơn, hội tụ mượt hơn so với A 1.0.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.0005,
+          "train_loss": 0.493989,
+          "train_accuracy": 0.8693,
+          "val_loss": 0.252633,
+          "val_accuracy": 0.928,
+          "epoch_seconds": 1.384
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0005,
+          "train_loss": 0.198662,
+          "train_accuracy": 0.94268,
+          "val_loss": 0.174361,
+          "val_accuracy": 0.9503,
+          "epoch_seconds": 1.861
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0005,
+          "train_loss": 0.139413,
+          "train_accuracy": 0.95934,
+          "val_loss": 0.144836,
+          "val_accuracy": 0.9583,
+          "epoch_seconds": 1.544
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0005,
+          "train_loss": 0.106013,
+          "train_accuracy": 0.96794,
+          "val_loss": 0.127088,
+          "val_accuracy": 0.961,
+          "epoch_seconds": 1.7
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0005,
+          "train_loss": 0.084536,
+          "train_accuracy": 0.97494,
+          "val_loss": 0.108923,
+          "val_accuracy": 0.9666,
+          "epoch_seconds": 1.487
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0005,
+          "train_loss": 0.068303,
+          "train_accuracy": 0.97984,
+          "val_loss": 0.098037,
+          "val_accuracy": 0.9685,
+          "epoch_seconds": 1.34
+        },
+        {
+          "epoch": 7,
+          "lr": 0.0005,
+          "train_loss": 0.056056,
+          "train_accuracy": 0.98318,
+          "val_loss": 0.090863,
+          "val_accuracy": 0.9724,
+          "epoch_seconds": 1.096
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005,
+          "train_loss": 0.04594,
+          "train_accuracy": 0.98664,
+          "val_loss": 0.089644,
+          "val_accuracy": 0.9721,
+          "epoch_seconds": 1.224
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0005,
+          "train_loss": 0.037736,
+          "train_accuracy": 0.98888,
+          "val_loss": 0.081819,
+          "val_accuracy": 0.9753,
+          "epoch_seconds": 1.22
+        },
+        {
+          "epoch": 10,
+          "lr": 0.0005,
+          "train_loss": 0.031149,
+          "train_accuracy": 0.99076,
+          "val_loss": 0.093764,
+          "val_accuracy": 0.9721,
+          "epoch_seconds": 1.221
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0005,
+          "train_loss": 0.02621,
+          "train_accuracy": 0.99236,
+          "val_loss": 0.083781,
+          "val_accuracy": 0.975,
+          "epoch_seconds": 1.218
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0005,
+          "train_loss": 0.021636,
+          "train_accuracy": 0.99384,
+          "val_loss": 0.084145,
+          "val_accuracy": 0.9757,
+          "epoch_seconds": 1.286
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0005,
+          "train_loss": 0.016718,
+          "train_accuracy": 0.99564,
+          "val_loss": 0.077736,
+          "val_accuracy": 0.9787,
+          "epoch_seconds": 1.401
+        },
+        {
+          "epoch": 14,
+          "lr": 0.0005,
+          "train_loss": 0.014767,
+          "train_accuracy": 0.996,
+          "val_loss": 0.092163,
+          "val_accuracy": 0.9749,
+          "epoch_seconds": 1.21
+        },
+        {
+          "epoch": 15,
+          "lr": 0.0005,
+          "train_loss": 0.011002,
+          "train_accuracy": 0.9973,
+          "val_loss": 0.082627,
+          "val_accuracy": 0.9773,
+          "epoch_seconds": 1.209
+        }
+      ]
+    },
+    {
+      "stt": 3,
+      "model_name": "AB 1.0",
+      "short_title": "MLP + BatchNorm + Dropout(0.3)",
+      "trainable_params": 235530,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.0005,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: MLP 2 lớp ẩn (256-128) + BatchNorm1d + Dropout(0.3) | Optimizer: Adam (lr=0.0005) | Batch size: 128 | Epochs: 15"
+      },
+      "best_epoch": 15,
+      "best_val_accuracy": 0.982,
+      "best_val_loss": 0.061018,
+      "training_time_seconds": 24.46,
+      "test_metrics": {
+        "test_accuracy": 0.9823,
+        "test_accuracy_percent": 98.23,
+        "macro_f1_score": 0.982246,
+        "avg_inference_time_ms_per_image": 0.00947
+      },
+      "note": "Bổ sung BatchNormalization ổn định phân phối kích hoạt và Dropout(0.3) giảm đồng thích nghi nơ-ron, thu hẹp khoảng cách Train-Val (chống overfitting hiệu quả cho MLP).",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.0005,
+          "train_loss": 0.450447,
+          "train_accuracy": 0.88798,
+          "val_loss": 0.165081,
+          "val_accuracy": 0.9526,
+          "epoch_seconds": 1.707
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0005,
+          "train_loss": 0.18157,
+          "train_accuracy": 0.9484,
+          "val_loss": 0.115836,
+          "val_accuracy": 0.9656,
+          "epoch_seconds": 1.603
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0005,
+          "train_loss": 0.137223,
+          "train_accuracy": 0.95962,
+          "val_loss": 0.095132,
+          "val_accuracy": 0.9721,
+          "epoch_seconds": 1.701
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0005,
+          "train_loss": 0.112765,
+          "train_accuracy": 0.96552,
+          "val_loss": 0.081548,
+          "val_accuracy": 0.976,
+          "epoch_seconds": 1.635
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0005,
+          "train_loss": 0.098188,
+          "train_accuracy": 0.97008,
+          "val_loss": 0.07769,
+          "val_accuracy": 0.9773,
+          "epoch_seconds": 1.712
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0005,
+          "train_loss": 0.085979,
+          "train_accuracy": 0.97348,
+          "val_loss": 0.075859,
+          "val_accuracy": 0.9772,
+          "epoch_seconds": 1.556
+        },
+        {
+          "epoch": 7,
+          "lr": 0.0005,
+          "train_loss": 0.077643,
+          "train_accuracy": 0.9757,
+          "val_loss": 0.073051,
+          "val_accuracy": 0.9782,
+          "epoch_seconds": 1.687
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005,
+          "train_loss": 0.070129,
+          "train_accuracy": 0.97794,
+          "val_loss": 0.0725,
+          "val_accuracy": 0.9782,
+          "epoch_seconds": 1.567
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0005,
+          "train_loss": 0.066169,
+          "train_accuracy": 0.97848,
+          "val_loss": 0.066894,
+          "val_accuracy": 0.9793,
+          "epoch_seconds": 1.603
+        },
+        {
+          "epoch": 10,
+          "lr": 0.0005,
+          "train_loss": 0.063615,
+          "train_accuracy": 0.97958,
+          "val_loss": 0.065757,
+          "val_accuracy": 0.9805,
+          "epoch_seconds": 1.568
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0005,
+          "train_loss": 0.057749,
+          "train_accuracy": 0.9814,
+          "val_loss": 0.064736,
+          "val_accuracy": 0.9804,
+          "epoch_seconds": 1.64
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0005,
+          "train_loss": 0.053158,
+          "train_accuracy": 0.983,
+          "val_loss": 0.06959,
+          "val_accuracy": 0.9799,
+          "epoch_seconds": 1.612
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0005,
+          "train_loss": 0.048797,
+          "train_accuracy": 0.98402,
+          "val_loss": 0.064981,
+          "val_accuracy": 0.9814,
+          "epoch_seconds": 1.579
+        },
+        {
+          "epoch": 14,
+          "lr": 0.0005,
+          "train_loss": 0.046755,
+          "train_accuracy": 0.98466,
+          "val_loss": 0.062653,
+          "val_accuracy": 0.9818,
+          "epoch_seconds": 1.628
+        },
+        {
+          "epoch": 15,
+          "lr": 0.0005,
+          "train_loss": 0.048096,
+          "train_accuracy": 0.98524,
+          "val_loss": 0.061018,
+          "val_accuracy": 0.982,
+          "epoch_seconds": 1.654
+        }
+      ]
+    },
+    {
+      "stt": 4,
+      "model_name": "AC 1.0",
+      "short_title": "CNN Cơ bản (Conv 32-64)",
+      "trainable_params": 421642,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.001,
+        "batch_size": 128,
+        "epochs": 10,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: Conv2D(32, 3x3)+MaxPool(2x2) -> Conv2D(64, 3x3)+MaxPool(2x2) -> Dense(128) -> 10, ReLU | Optimizer: Adam (lr=0.001) | Batch size: 128 | Epochs: 10"
+      },
+      "best_epoch": 8,
+      "best_val_accuracy": 0.9886,
+      "best_val_loss": 0.04586,
+      "training_time_seconds": 141.01,
+      "test_metrics": {
+        "test_accuracy": 0.9901,
+        "test_accuracy_percent": 99.01,
+        "macro_f1_score": 0.990018,
+        "avg_inference_time_ms_per_image": 0.10599
+      },
+      "note": "Bước nhảy vọt sang CNN: khai thác đặc trưng cục bộ 2D (cạnh, nét cong, giao điểm) và bất biến dịch chuyển nhờ MaxPooling, tăng mạnh độ chính xác so với toàn bộ nhóm MLP.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_loss": 0.272939,
+          "train_accuracy": 0.91654,
+          "val_loss": 0.08308,
+          "val_accuracy": 0.9758,
+          "epoch_seconds": 13.982
+        },
+        {
+          "epoch": 2,
+          "lr": 0.001,
+          "train_loss": 0.06346,
+          "train_accuracy": 0.98088,
+          "val_loss": 0.05853,
+          "val_accuracy": 0.9826,
+          "epoch_seconds": 15.202
+        },
+        {
+          "epoch": 3,
+          "lr": 0.001,
+          "train_loss": 0.043512,
+          "train_accuracy": 0.98644,
+          "val_loss": 0.046155,
+          "val_accuracy": 0.9859,
+          "epoch_seconds": 14.615
+        },
+        {
+          "epoch": 4,
+          "lr": 0.001,
+          "train_loss": 0.033803,
+          "train_accuracy": 0.98952,
+          "val_loss": 0.043091,
+          "val_accuracy": 0.9872,
+          "epoch_seconds": 12.653
+        },
+        {
+          "epoch": 5,
+          "lr": 0.001,
+          "train_loss": 0.024859,
+          "train_accuracy": 0.99208,
+          "val_loss": 0.044434,
+          "val_accuracy": 0.9882,
+          "epoch_seconds": 12.784
+        },
+        {
+          "epoch": 6,
+          "lr": 0.001,
+          "train_loss": 0.021356,
+          "train_accuracy": 0.99352,
+          "val_loss": 0.046303,
+          "val_accuracy": 0.9862,
+          "epoch_seconds": 15.945
+        },
+        {
+          "epoch": 7,
+          "lr": 0.001,
+          "train_loss": 0.016732,
+          "train_accuracy": 0.99462,
+          "val_loss": 0.044834,
+          "val_accuracy": 0.9854,
+          "epoch_seconds": 15.364
+        },
+        {
+          "epoch": 8,
+          "lr": 0.001,
+          "train_loss": 0.013474,
+          "train_accuracy": 0.99544,
+          "val_loss": 0.04586,
+          "val_accuracy": 0.9886,
+          "epoch_seconds": 15.065
+        },
+        {
+          "epoch": 9,
+          "lr": 0.001,
+          "train_loss": 0.01153,
+          "train_accuracy": 0.9964,
+          "val_loss": 0.053674,
+          "val_accuracy": 0.9851,
+          "epoch_seconds": 13.432
+        },
+        {
+          "epoch": 10,
+          "lr": 0.001,
+          "train_loss": 0.011887,
+          "train_accuracy": 0.99608,
+          "val_loss": 0.052637,
+          "val_accuracy": 0.9879,
+          "epoch_seconds": 11.968
+        }
+      ]
+    },
+    {
+      "stt": 5,
+      "model_name": "AC 1.1",
+      "short_title": "CNN Cơ bản (Tuned LR & 15 Epochs)",
+      "trainable_params": 421642,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.0005,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: 2 lớp Conv2D (32-64, 3x3) + MaxPool + Dense 128 | Optimizer: Adam (lr=0.0005) | Batch size: 128 | Epochs: 15"
+      },
+      "best_epoch": 10,
+      "best_val_accuracy": 0.9888,
+      "best_val_loss": 0.041451,
+      "training_time_seconds": 187.08,
+      "test_metrics": {
+        "test_accuracy": 0.9904,
+        "test_accuracy_percent": 99.04,
+        "macro_f1_score": 0.990348,
+        "avg_inference_time_ms_per_image": 0.10012
+      },
+      "note": "Giảm learning rate còn 0.0005 và huấn luyện 15 epochs giúp CNN cơ bản tinh chỉnh trọng số ổn định ở giai đoạn cuối, hạn chế dao động hàm mất mát trên tập Validation.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.0005,
+          "train_loss": 0.360468,
+          "train_accuracy": 0.89534,
+          "val_loss": 0.11928,
+          "val_accuracy": 0.9676,
+          "epoch_seconds": 12.806
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0005,
+          "train_loss": 0.08857,
+          "train_accuracy": 0.97264,
+          "val_loss": 0.076537,
+          "val_accuracy": 0.9776,
+          "epoch_seconds": 12.046
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0005,
+          "train_loss": 0.059089,
+          "train_accuracy": 0.98174,
+          "val_loss": 0.061154,
+          "val_accuracy": 0.9818,
+          "epoch_seconds": 11.949
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0005,
+          "train_loss": 0.045539,
+          "train_accuracy": 0.98632,
+          "val_loss": 0.058715,
+          "val_accuracy": 0.9835,
+          "epoch_seconds": 12.778
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0005,
+          "train_loss": 0.037203,
+          "train_accuracy": 0.9883,
+          "val_loss": 0.055121,
+          "val_accuracy": 0.9842,
+          "epoch_seconds": 12.05
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0005,
+          "train_loss": 0.030426,
+          "train_accuracy": 0.99084,
+          "val_loss": 0.043586,
+          "val_accuracy": 0.9875,
+          "epoch_seconds": 13.081
+        },
+        {
+          "epoch": 7,
+          "lr": 0.0005,
+          "train_loss": 0.025723,
+          "train_accuracy": 0.99264,
+          "val_loss": 0.045584,
+          "val_accuracy": 0.9864,
+          "epoch_seconds": 13.945
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005,
+          "train_loss": 0.021438,
+          "train_accuracy": 0.99314,
+          "val_loss": 0.045842,
+          "val_accuracy": 0.9866,
+          "epoch_seconds": 12.297
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0005,
+          "train_loss": 0.017327,
+          "train_accuracy": 0.99464,
+          "val_loss": 0.047202,
+          "val_accuracy": 0.9859,
+          "epoch_seconds": 12.552
+        },
+        {
+          "epoch": 10,
+          "lr": 0.0005,
+          "train_loss": 0.016141,
+          "train_accuracy": 0.9949,
+          "val_loss": 0.041451,
+          "val_accuracy": 0.9888,
+          "epoch_seconds": 11.893
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0005,
+          "train_loss": 0.012523,
+          "train_accuracy": 0.9962,
+          "val_loss": 0.040306,
+          "val_accuracy": 0.9879,
+          "epoch_seconds": 12.332
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0005,
+          "train_loss": 0.009371,
+          "train_accuracy": 0.99736,
+          "val_loss": 0.051171,
+          "val_accuracy": 0.9855,
+          "epoch_seconds": 12.042
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0005,
+          "train_loss": 0.009947,
+          "train_accuracy": 0.9968,
+          "val_loss": 0.048089,
+          "val_accuracy": 0.9876,
+          "epoch_seconds": 12.94
+        },
+        {
+          "epoch": 14,
+          "lr": 0.0005,
+          "train_loss": 0.006903,
+          "train_accuracy": 0.99806,
+          "val_loss": 0.047042,
+          "val_accuracy": 0.9881,
+          "epoch_seconds": 12.264
+        },
+        {
+          "epoch": 15,
+          "lr": 0.0005,
+          "train_loss": 0.006159,
+          "train_accuracy": 0.99796,
+          "val_loss": 0.054042,
+          "val_accuracy": 0.9869,
+          "epoch_seconds": 12.103
+        }
+      ]
+    },
+    {
+      "stt": 6,
+      "model_name": "ACD 1.0",
+      "short_title": "CNN + BatchNorm + Dropout(0.25)",
+      "trainable_params": 421866,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.0005,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: Conv2D(32-64, 3x3) + BatchNorm2d sau mỗi Conv + MaxPool + Dropout(0.25) + Dense(128) | Optimizer: Adam (lr=0.0005) | Batch size: 128 | Epochs: 15"
+      },
+      "best_epoch": 12,
+      "best_val_accuracy": 0.9917,
+      "best_val_loss": 0.030838,
+      "training_time_seconds": 236.0,
+      "test_metrics": {
+        "test_accuracy": 0.9922,
+        "test_accuracy_percent": 99.22,
+        "macro_f1_score": 0.992121,
+        "avg_inference_time_ms_per_image": 0.12597
+      },
+      "note": "Thêm BatchNorm sau mỗi lớp tích chập cùng Dropout(0.25) giúp chuẩn hóa luồng gradient và tăng khả năng khái quát hóa trên các chữ số viết mảnh hoặc nét đứt.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.0005,
+          "train_loss": 0.306967,
+          "train_accuracy": 0.93424,
+          "val_loss": 0.074627,
+          "val_accuracy": 0.9831,
+          "epoch_seconds": 14.769
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0005,
+          "train_loss": 0.087123,
+          "train_accuracy": 0.97694,
+          "val_loss": 0.051756,
+          "val_accuracy": 0.985,
+          "epoch_seconds": 17.109
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0005,
+          "train_loss": 0.065144,
+          "train_accuracy": 0.98214,
+          "val_loss": 0.0417,
+          "val_accuracy": 0.9874,
+          "epoch_seconds": 14.826
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0005,
+          "train_loss": 0.052848,
+          "train_accuracy": 0.9849,
+          "val_loss": 0.036879,
+          "val_accuracy": 0.9887,
+          "epoch_seconds": 15.929
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0005,
+          "train_loss": 0.043532,
+          "train_accuracy": 0.98712,
+          "val_loss": 0.034969,
+          "val_accuracy": 0.9899,
+          "epoch_seconds": 16.164
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0005,
+          "train_loss": 0.039508,
+          "train_accuracy": 0.98824,
+          "val_loss": 0.031971,
+          "val_accuracy": 0.9909,
+          "epoch_seconds": 15.662
+        },
+        {
+          "epoch": 7,
+          "lr": 0.0005,
+          "train_loss": 0.035803,
+          "train_accuracy": 0.98876,
+          "val_loss": 0.032143,
+          "val_accuracy": 0.9903,
+          "epoch_seconds": 15.284
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005,
+          "train_loss": 0.032302,
+          "train_accuracy": 0.98954,
+          "val_loss": 0.031856,
+          "val_accuracy": 0.9908,
+          "epoch_seconds": 15.974
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0005,
+          "train_loss": 0.028727,
+          "train_accuracy": 0.99128,
+          "val_loss": 0.033737,
+          "val_accuracy": 0.9907,
+          "epoch_seconds": 15.355
+        },
+        {
+          "epoch": 10,
+          "lr": 0.0005,
+          "train_loss": 0.026996,
+          "train_accuracy": 0.99192,
+          "val_loss": 0.029122,
+          "val_accuracy": 0.9907,
+          "epoch_seconds": 14.91
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0005,
+          "train_loss": 0.025891,
+          "train_accuracy": 0.9918,
+          "val_loss": 0.031297,
+          "val_accuracy": 0.9908,
+          "epoch_seconds": 15.267
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0005,
+          "train_loss": 0.023486,
+          "train_accuracy": 0.99254,
+          "val_loss": 0.030838,
+          "val_accuracy": 0.9917,
+          "epoch_seconds": 14.928
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0005,
+          "train_loss": 0.0222,
+          "train_accuracy": 0.9931,
+          "val_loss": 0.030265,
+          "val_accuracy": 0.9906,
+          "epoch_seconds": 16.697
+        },
+        {
+          "epoch": 14,
+          "lr": 0.0005,
+          "train_loss": 0.020832,
+          "train_accuracy": 0.99386,
+          "val_loss": 0.031787,
+          "val_accuracy": 0.9906,
+          "epoch_seconds": 17.544
+        },
+        {
+          "epoch": 15,
+          "lr": 0.0005,
+          "train_loss": 0.018986,
+          "train_accuracy": 0.99398,
+          "val_loss": 0.031357,
+          "val_accuracy": 0.9905,
+          "epoch_seconds": 15.581
+        }
+      ]
+    },
+    {
+      "stt": 7,
+      "model_name": "ACD 1.1",
+      "short_title": "CNN + BN + Dropout + Data Augmentation",
+      "trainable_params": 421866,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.0005,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "RandomRotation(±10 deg) + RandomShift(10%)",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: Như ACD 1.0 + Data Augmentation (xoay ±10°, dịch ngang/dọc 10%) trên tập Train | Optimizer: Adam (lr=0.0005) | Batch size: 128 | Epochs: 15"
+      },
+      "best_epoch": 15,
+      "best_val_accuracy": 0.9931,
+      "best_val_loss": 0.023346,
+      "training_time_seconds": 529.12,
+      "test_metrics": {
+        "test_accuracy": 0.9931,
+        "test_accuracy_percent": 99.31,
+        "macro_f1_score": 0.993077,
+        "avg_inference_time_ms_per_image": 0.16489
+      },
+      "note": "Data Augmentation nhẹ mô phỏng biến thiên góc nghiêng và lệch tâm chữ viết tay thực tế ngoài đời, tăng độ bền vững của bộ trích xuất đặc trưng trên dữ liệu chưa từng gặp.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.0005,
+          "train_loss": 0.544556,
+          "train_accuracy": 0.86134,
+          "val_loss": 0.082128,
+          "val_accuracy": 0.9784,
+          "epoch_seconds": 28.488
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0005,
+          "train_loss": 0.195378,
+          "train_accuracy": 0.9466,
+          "val_loss": 0.0539,
+          "val_accuracy": 0.9858,
+          "epoch_seconds": 26.332
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0005,
+          "train_loss": 0.143514,
+          "train_accuracy": 0.95926,
+          "val_loss": 0.042424,
+          "val_accuracy": 0.988,
+          "epoch_seconds": 27.319
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0005,
+          "train_loss": 0.119897,
+          "train_accuracy": 0.96484,
+          "val_loss": 0.039686,
+          "val_accuracy": 0.988,
+          "epoch_seconds": 37.568
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0005,
+          "train_loss": 0.111176,
+          "train_accuracy": 0.96666,
+          "val_loss": 0.033193,
+          "val_accuracy": 0.9893,
+          "epoch_seconds": 35.679
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0005,
+          "train_loss": 0.097027,
+          "train_accuracy": 0.97074,
+          "val_loss": 0.03161,
+          "val_accuracy": 0.9908,
+          "epoch_seconds": 36.094
+        },
+        {
+          "epoch": 7,
+          "lr": 0.0005,
+          "train_loss": 0.092474,
+          "train_accuracy": 0.97202,
+          "val_loss": 0.029196,
+          "val_accuracy": 0.9912,
+          "epoch_seconds": 36.799
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005,
+          "train_loss": 0.08475,
+          "train_accuracy": 0.97422,
+          "val_loss": 0.028253,
+          "val_accuracy": 0.9912,
+          "epoch_seconds": 37.098
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0005,
+          "train_loss": 0.080337,
+          "train_accuracy": 0.97596,
+          "val_loss": 0.026807,
+          "val_accuracy": 0.9922,
+          "epoch_seconds": 39.23
+        },
+        {
+          "epoch": 10,
+          "lr": 0.0005,
+          "train_loss": 0.07742,
+          "train_accuracy": 0.97648,
+          "val_loss": 0.02622,
+          "val_accuracy": 0.9915,
+          "epoch_seconds": 34.962
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0005,
+          "train_loss": 0.073996,
+          "train_accuracy": 0.9777,
+          "val_loss": 0.025084,
+          "val_accuracy": 0.9921,
+          "epoch_seconds": 36.784
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0005,
+          "train_loss": 0.069624,
+          "train_accuracy": 0.97876,
+          "val_loss": 0.024141,
+          "val_accuracy": 0.9924,
+          "epoch_seconds": 36.145
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0005,
+          "train_loss": 0.063943,
+          "train_accuracy": 0.98038,
+          "val_loss": 0.023074,
+          "val_accuracy": 0.9917,
+          "epoch_seconds": 41.988
+        },
+        {
+          "epoch": 14,
+          "lr": 0.0005,
+          "train_loss": 0.065842,
+          "train_accuracy": 0.97942,
+          "val_loss": 0.022932,
+          "val_accuracy": 0.9924,
+          "epoch_seconds": 38.369
+        },
+        {
+          "epoch": 15,
+          "lr": 0.0005,
+          "train_loss": 0.062438,
+          "train_accuracy": 0.98076,
+          "val_loss": 0.023346,
+          "val_accuracy": 0.9931,
+          "epoch_seconds": 36.245
+        }
+      ]
+    },
+    {
+      "stt": 8,
+      "model_name": "AE 1.0",
+      "short_title": "Deep CNN 2 Block Kép + GAP",
+      "trainable_params": 74794,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.001,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "None",
+        "lr_scheduler": "Constant",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: [Conv32-Conv32-Pool] -> [Conv64-Conv64-Pool] (kèm BN, Dropout 0.15) -> GlobalAvgPool -> Dense(128) | Optimizer: Adam (lr=0.001) | Batch size: 128 | Epochs: 15"
+      },
+      "best_epoch": 14,
+      "best_val_accuracy": 0.9914,
+      "best_val_loss": 0.029697,
+      "training_time_seconds": 718.13,
+      "test_metrics": {
+        "test_accuracy": 0.9916,
+        "test_accuracy_percent": 99.16,
+        "macro_f1_score": 0.991536,
+        "avg_inference_time_ms_per_image": 0.31466
+      },
+      "note": "Kiến trúc 2 block tích chập kép kiểu VGG mở rộng trường tiếp nhận (receptive field), kết hợp GlobalAveragePooling giảm đột biến số lượng tham số lớp kết nối đầy đủ và hạn chế overfitting.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_loss": 0.693157,
+          "train_accuracy": 0.7813,
+          "val_loss": 0.13083,
+          "val_accuracy": 0.966,
+          "epoch_seconds": 45.911
+        },
+        {
+          "epoch": 2,
+          "lr": 0.001,
+          "train_loss": 0.184467,
+          "train_accuracy": 0.94428,
+          "val_loss": 0.084731,
+          "val_accuracy": 0.9744,
+          "epoch_seconds": 46.887
+        },
+        {
+          "epoch": 3,
+          "lr": 0.001,
+          "train_loss": 0.138767,
+          "train_accuracy": 0.95808,
+          "val_loss": 0.066923,
+          "val_accuracy": 0.98,
+          "epoch_seconds": 45.666
+        },
+        {
+          "epoch": 4,
+          "lr": 0.001,
+          "train_loss": 0.107036,
+          "train_accuracy": 0.96696,
+          "val_loss": 0.058391,
+          "val_accuracy": 0.9819,
+          "epoch_seconds": 42.364
+        },
+        {
+          "epoch": 5,
+          "lr": 0.001,
+          "train_loss": 0.096096,
+          "train_accuracy": 0.97134,
+          "val_loss": 0.054744,
+          "val_accuracy": 0.9838,
+          "epoch_seconds": 44.988
+        },
+        {
+          "epoch": 6,
+          "lr": 0.001,
+          "train_loss": 0.082783,
+          "train_accuracy": 0.9744,
+          "val_loss": 0.050713,
+          "val_accuracy": 0.9844,
+          "epoch_seconds": 46.568
+        },
+        {
+          "epoch": 7,
+          "lr": 0.001,
+          "train_loss": 0.07657,
+          "train_accuracy": 0.97652,
+          "val_loss": 0.048244,
+          "val_accuracy": 0.9855,
+          "epoch_seconds": 48.306
+        },
+        {
+          "epoch": 8,
+          "lr": 0.001,
+          "train_loss": 0.071211,
+          "train_accuracy": 0.97806,
+          "val_loss": 0.044613,
+          "val_accuracy": 0.9871,
+          "epoch_seconds": 53.6
+        },
+        {
+          "epoch": 9,
+          "lr": 0.001,
+          "train_loss": 0.062352,
+          "train_accuracy": 0.98086,
+          "val_loss": 0.042016,
+          "val_accuracy": 0.9875,
+          "epoch_seconds": 45.109
+        },
+        {
+          "epoch": 10,
+          "lr": 0.001,
+          "train_loss": 0.059449,
+          "train_accuracy": 0.9816,
+          "val_loss": 0.039814,
+          "val_accuracy": 0.9876,
+          "epoch_seconds": 47.933
+        },
+        {
+          "epoch": 11,
+          "lr": 0.001,
+          "train_loss": 0.054569,
+          "train_accuracy": 0.98262,
+          "val_loss": 0.039553,
+          "val_accuracy": 0.9887,
+          "epoch_seconds": 49.349
+        },
+        {
+          "epoch": 12,
+          "lr": 0.001,
+          "train_loss": 0.050865,
+          "train_accuracy": 0.9842,
+          "val_loss": 0.044451,
+          "val_accuracy": 0.9858,
+          "epoch_seconds": 48.506
+        },
+        {
+          "epoch": 13,
+          "lr": 0.001,
+          "train_loss": 0.048319,
+          "train_accuracy": 0.98436,
+          "val_loss": 0.036536,
+          "val_accuracy": 0.9881,
+          "epoch_seconds": 49.894
+        },
+        {
+          "epoch": 14,
+          "lr": 0.001,
+          "train_loss": 0.047098,
+          "train_accuracy": 0.98486,
+          "val_loss": 0.029697,
+          "val_accuracy": 0.9914,
+          "epoch_seconds": 50.215
+        },
+        {
+          "epoch": 15,
+          "lr": 0.001,
+          "train_loss": 0.041884,
+          "train_accuracy": 0.98688,
+          "val_loss": 0.032539,
+          "val_accuracy": 0.9905,
+          "epoch_seconds": 52.822
+        }
+      ]
+    },
+    {
+      "stt": 9,
+      "model_name": "AE 1.1",
+      "short_title": "Deep CNN + Cosine Annealing + Label Smoothing",
+      "trainable_params": 74794,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.001,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "None",
+        "lr_scheduler": "CosineAnnealingLR(T_max=15, eta_min=1e-5)",
+        "label_smoothing": 0.05,
+        "summary_vi": "Kiến trúc: Deep CNN 2 block kép + GAP | Optimizer: Adam (lr đầu=0.001) + CosineAnnealingLR(T_max=15, eta_min=1e-5) | Loss: CrossEntropy (Label Smoothing=0.05) | Epochs: 15"
+      },
+      "best_epoch": 15,
+      "best_val_accuracy": 0.9911,
+      "best_val_loss": 0.061911,
+      "training_time_seconds": 701.64,
+      "test_metrics": {
+        "test_accuracy": 0.9922,
+        "test_accuracy_percent": 99.22,
+        "macro_f1_score": 0.992136,
+        "avg_inference_time_ms_per_image": 0.24049
+      },
+      "note": "Cosine Annealing giảm mượt tốc độ học về cuối kết hợp Label Smoothing (0.05) ngăn mô hình quá tự tin (overconfident) trên các mẫu nhãn mơ hồ, cải thiện chất lượng hiệu chuẩn xác suất.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_loss": 0.890481,
+          "train_accuracy": 0.79712,
+          "val_loss": 0.170474,
+          "val_accuracy": 0.9677,
+          "epoch_seconds": 56.368
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0009892,
+          "train_loss": 0.47299,
+          "train_accuracy": 0.95554,
+          "val_loss": 0.114843,
+          "val_accuracy": 0.9783,
+          "epoch_seconds": 52.405
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0009572,
+          "train_loss": 0.427621,
+          "train_accuracy": 0.96852,
+          "val_loss": 0.101041,
+          "val_accuracy": 0.9813,
+          "epoch_seconds": 52.089
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0009055,
+          "train_loss": 0.405821,
+          "train_accuracy": 0.9744,
+          "val_loss": 0.088923,
+          "val_accuracy": 0.9855,
+          "epoch_seconds": 52.77
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0008362,
+          "train_loss": 0.393218,
+          "train_accuracy": 0.97834,
+          "val_loss": 0.075927,
+          "val_accuracy": 0.9872,
+          "epoch_seconds": 56.045
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0007525,
+          "train_loss": 0.380111,
+          "train_accuracy": 0.98194,
+          "val_loss": 0.080582,
+          "val_accuracy": 0.9869,
+          "epoch_seconds": 55.005
+        },
+        {
+          "epoch": 7,
+          "lr": 0.000658,
+          "train_loss": 0.37413,
+          "train_accuracy": 0.98442,
+          "val_loss": 0.075265,
+          "val_accuracy": 0.9871,
+          "epoch_seconds": 49.9
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005567,
+          "train_loss": 0.368678,
+          "train_accuracy": 0.9849,
+          "val_loss": 0.071636,
+          "val_accuracy": 0.9877,
+          "epoch_seconds": 57.072
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0004533,
+          "train_loss": 0.362686,
+          "train_accuracy": 0.98654,
+          "val_loss": 0.069733,
+          "val_accuracy": 0.9896,
+          "epoch_seconds": 51.222
+        },
+        {
+          "epoch": 10,
+          "lr": 0.000352,
+          "train_loss": 0.357787,
+          "train_accuracy": 0.98816,
+          "val_loss": 0.069691,
+          "val_accuracy": 0.9893,
+          "epoch_seconds": 36.442
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0002575,
+          "train_loss": 0.355088,
+          "train_accuracy": 0.98854,
+          "val_loss": 0.067685,
+          "val_accuracy": 0.9898,
+          "epoch_seconds": 40.674
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0001738,
+          "train_loss": 0.35116,
+          "train_accuracy": 0.98984,
+          "val_loss": 0.063362,
+          "val_accuracy": 0.9904,
+          "epoch_seconds": 37.806
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0001045,
+          "train_loss": 0.348506,
+          "train_accuracy": 0.99076,
+          "val_loss": 0.061566,
+          "val_accuracy": 0.9908,
+          "epoch_seconds": 34.813
+        },
+        {
+          "epoch": 14,
+          "lr": 5.28e-05,
+          "train_loss": 0.34812,
+          "train_accuracy": 0.9904,
+          "val_loss": 0.062471,
+          "val_accuracy": 0.991,
+          "epoch_seconds": 35.115
+        },
+        {
+          "epoch": 15,
+          "lr": 2.08e-05,
+          "train_loss": 0.347791,
+          "train_accuracy": 0.99044,
+          "val_loss": 0.061911,
+          "val_accuracy": 0.9911,
+          "epoch_seconds": 33.889
+        }
+      ]
+    },
+    {
+      "stt": 10,
+      "model_name": "AF 1.0",
+      "short_title": "Lightweight Residual CNN (ResNet-style)",
+      "trainable_params": 164458,
+      "hyperparameters": {
+        "optimizer": "Adam",
+        "initial_lr": 0.001,
+        "batch_size": 128,
+        "epochs": 15,
+        "data_augmentation": "RandomRotation(±10 deg) + RandomShift(10%)",
+        "lr_scheduler": "CosineAnnealingLR(T_max=15, eta_min=1e-5)",
+        "label_smoothing": 0.0,
+        "summary_vi": "Kiến trúc: Residual CNN nhẹ (Stem 32 + 3 Residual Blocks [32, 64, 64] có Skip Connection + BN + GAP + Dense 128) | Data Augmentation (±10°, dịch 10%) + Adam(lr=0.001) + CosineAnnealingLR | Epochs: 15"
+      },
+      "best_epoch": 14,
+      "best_val_accuracy": 0.995,
+      "best_val_loss": 0.017173,
+      "training_time_seconds": 1060.98,
+      "test_metrics": {
+        "test_accuracy": 0.9955,
+        "test_accuracy_percent": 99.55,
+        "macro_f1_score": 0.995504,
+        "avg_inference_time_ms_per_image": 0.32983
+      },
+      "note": "Kiến trúc hiện đại nhất trong chuỗi thử nghiệm: nhánh tắt (Skip Connection) giúp truyền thẳng gradient qua nhiều lớp tích chập, kết hợp BatchNorm và Data Augmentation đạt độ chính xác và độ ổn định hàng đầu.",
+      "history": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_loss": 0.392262,
+          "train_accuracy": 0.8829,
+          "val_loss": 0.452662,
+          "val_accuracy": 0.8634,
+          "epoch_seconds": 70.953
+        },
+        {
+          "epoch": 2,
+          "lr": 0.0009892,
+          "train_loss": 0.086012,
+          "train_accuracy": 0.97398,
+          "val_loss": 0.057467,
+          "val_accuracy": 0.9824,
+          "epoch_seconds": 72.98
+        },
+        {
+          "epoch": 3,
+          "lr": 0.0009572,
+          "train_loss": 0.06289,
+          "train_accuracy": 0.98136,
+          "val_loss": 0.095019,
+          "val_accuracy": 0.9728,
+          "epoch_seconds": 72.839
+        },
+        {
+          "epoch": 4,
+          "lr": 0.0009055,
+          "train_loss": 0.05203,
+          "train_accuracy": 0.98366,
+          "val_loss": 0.098277,
+          "val_accuracy": 0.9715,
+          "epoch_seconds": 76.62
+        },
+        {
+          "epoch": 5,
+          "lr": 0.0008362,
+          "train_loss": 0.046663,
+          "train_accuracy": 0.98606,
+          "val_loss": 0.038324,
+          "val_accuracy": 0.9888,
+          "epoch_seconds": 68.323
+        },
+        {
+          "epoch": 6,
+          "lr": 0.0007525,
+          "train_loss": 0.037176,
+          "train_accuracy": 0.9882,
+          "val_loss": 0.03875,
+          "val_accuracy": 0.9888,
+          "epoch_seconds": 72.133
+        },
+        {
+          "epoch": 7,
+          "lr": 0.000658,
+          "train_loss": 0.034488,
+          "train_accuracy": 0.98942,
+          "val_loss": 0.059224,
+          "val_accuracy": 0.9813,
+          "epoch_seconds": 69.966
+        },
+        {
+          "epoch": 8,
+          "lr": 0.0005567,
+          "train_loss": 0.029962,
+          "train_accuracy": 0.99032,
+          "val_loss": 0.036617,
+          "val_accuracy": 0.9889,
+          "epoch_seconds": 70.494
+        },
+        {
+          "epoch": 9,
+          "lr": 0.0004533,
+          "train_loss": 0.025218,
+          "train_accuracy": 0.9924,
+          "val_loss": 0.022732,
+          "val_accuracy": 0.9929,
+          "epoch_seconds": 73.938
+        },
+        {
+          "epoch": 10,
+          "lr": 0.000352,
+          "train_loss": 0.023576,
+          "train_accuracy": 0.99308,
+          "val_loss": 0.024226,
+          "val_accuracy": 0.9922,
+          "epoch_seconds": 71.215
+        },
+        {
+          "epoch": 11,
+          "lr": 0.0002575,
+          "train_loss": 0.019261,
+          "train_accuracy": 0.99414,
+          "val_loss": 0.020434,
+          "val_accuracy": 0.9934,
+          "epoch_seconds": 70.175
+        },
+        {
+          "epoch": 12,
+          "lr": 0.0001738,
+          "train_loss": 0.017271,
+          "train_accuracy": 0.99492,
+          "val_loss": 0.020671,
+          "val_accuracy": 0.9932,
+          "epoch_seconds": 67.549
+        },
+        {
+          "epoch": 13,
+          "lr": 0.0001045,
+          "train_loss": 0.014408,
+          "train_accuracy": 0.99566,
+          "val_loss": 0.019038,
+          "val_accuracy": 0.9942,
+          "epoch_seconds": 67.47
+        },
+        {
+          "epoch": 14,
+          "lr": 5.28e-05,
+          "train_loss": 0.013685,
+          "train_accuracy": 0.99592,
+          "val_loss": 0.017173,
+          "val_accuracy": 0.995,
+          "epoch_seconds": 68.883
+        },
+        {
+          "epoch": 15,
+          "lr": 2.08e-05,
+          "train_loss": 0.011682,
+          "train_accuracy": 0.99646,
+          "val_loss": 0.017262,
+          "val_accuracy": 0.9948,
+          "epoch_seconds": 67.424
+        }
+      ]
+    }
+  ]
+}

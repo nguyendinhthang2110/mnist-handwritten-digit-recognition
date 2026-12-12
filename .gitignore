@@ -1,0 +1,18 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Raw MNIST dataset (automatically downloaded by torchvision on first run)
+data/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.xlsx

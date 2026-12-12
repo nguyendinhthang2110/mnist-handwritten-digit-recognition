@@ -1,0 +1,471 @@
+{
+  "evaluated_model": "AF 1.0",
+  "short_title": "Lightweight Residual CNN (ResNet-style)",
+  "test_set_size": 10000,
+  "total_correct": 9955,
+  "total_misclassified": 45,
+  "test_accuracy": 0.9955,
+  "test_accuracy_percent": 99.55,
+  "test_error_rate_percent": 0.45,
+  "macro_f1_score": 0.995504,
+  "avg_inference_time_ms_per_image": 0.32983,
+  "confidence_statistics": {
+    "mean_confidence_on_correct": 0.99678,
+    "mean_confidence_on_misclassified": 0.73369,
+    "median_confidence_on_misclassified": 0.73497,
+    "high_confidence_errors_over_80pct": 18
+  },
+  "top_10_confused_digit_pairs": [
+    {
+      "true_digit": 9,
+      "predicted_digit": 4,
+      "count": 7,
+      "share_of_total_errors_percent": 15.56,
+      "class_error_rate_percent": 0.694
+    },
+    {
+      "true_digit": 6,
+      "predicted_digit": 1,
+      "count": 5,
+      "share_of_total_errors_percent": 11.11,
+      "class_error_rate_percent": 0.522
+    },
+    {
+      "true_digit": 2,
+      "predicted_digit": 7,
+      "count": 4,
+      "share_of_total_errors_percent": 8.89,
+      "class_error_rate_percent": 0.388
+    },
+    {
+      "true_digit": 2,
+      "predicted_digit": 3,
+      "count": 2,
+      "share_of_total_errors_percent": 4.44,
+      "class_error_rate_percent": 0.194
+    },
+    {
+      "true_digit": 5,
+      "predicted_digit": 3,
+      "count": 2,
+      "share_of_total_errors_percent": 4.44,
+      "class_error_rate_percent": 0.224
+    },
+    {
+      "true_digit": 6,
+      "predicted_digit": 0,
+      "count": 2,
+      "share_of_total_errors_percent": 4.44,
+      "class_error_rate_percent": 0.209
+    },
+    {
+      "true_digit": 7,
+      "predicted_digit": 1,
+      "count": 2,
+      "share_of_total_errors_percent": 4.44,
+      "class_error_rate_percent": 0.195
+    },
+    {
+      "true_digit": 7,
+      "predicted_digit": 2,
+      "count": 2,
+      "share_of_total_errors_percent": 4.44,
+      "class_error_rate_percent": 0.195
+    },
+    {
+      "true_digit": 0,
+      "predicted_digit": 2,
+      "count": 1,
+      "share_of_total_errors_percent": 2.22,
+      "class_error_rate_percent": 0.102
+    },
+    {
+      "true_digit": 0,
+      "predicted_digit": 5,
+      "count": 1,
+      "share_of_total_errors_percent": 2.22,
+      "class_error_rate_percent": 0.102
+    }
+  ],
+  "per_digit_performance": {
+    "0": {
+      "support": 980,
+      "correct": 976,
+      "misclassified": 4,
+      "accuracy_percent": 99.592,
+      "precision": 0.99694,
+      "recall": 0.99592,
+      "f1_score": 0.99643
+    },
+    "1": {
+      "support": 1135,
+      "correct": 1132,
+      "misclassified": 3,
+      "accuracy_percent": 99.736,
+      "precision": 0.99385,
+      "recall": 0.99736,
+      "f1_score": 0.9956
+    },
+    "2": {
+      "support": 1032,
+      "correct": 1025,
+      "misclassified": 7,
+      "accuracy_percent": 99.322,
+      "precision": 0.99611,
+      "recall": 0.99322,
+      "f1_score": 0.99466
+    },
+    "3": {
+      "support": 1010,
+      "correct": 1008,
+      "misclassified": 2,
+      "accuracy_percent": 99.802,
+      "precision": 0.99408,
+      "recall": 0.99802,
+      "f1_score": 0.99605
+    },
+    "4": {
+      "support": 982,
+      "correct": 981,
+      "misclassified": 1,
+      "accuracy_percent": 99.898,
+      "precision": 0.99091,
+      "recall": 0.99898,
+      "f1_score": 0.99493
+    },
+    "5": {
+      "support": 892,
+      "correct": 888,
+      "misclassified": 4,
+      "accuracy_percent": 99.552,
+      "precision": 0.99552,
+      "recall": 0.99552,
+      "f1_score": 0.99552
+    },
+    "6": {
+      "support": 958,
+      "correct": 949,
+      "misclassified": 9,
+      "accuracy_percent": 99.061,
+      "precision": 0.99685,
+      "recall": 0.99061,
+      "f1_score": 0.99372
+    },
+    "7": {
+      "support": 1028,
+      "correct": 1024,
+      "misclassified": 4,
+      "accuracy_percent": 99.611,
+      "precision": 0.99321,
+      "recall": 0.99611,
+      "f1_score": 0.99466
+    },
+    "8": {
+      "support": 974,
+      "correct": 972,
+      "misclassified": 2,
+      "accuracy_percent": 99.795,
+      "precision": 0.99897,
+      "recall": 0.99795,
+      "f1_score": 0.99846
+    },
+    "9": {
+      "support": 1009,
+      "correct": 1000,
+      "misclassified": 9,
+      "accuracy_percent": 99.108,
+      "precision": 0.999,
+      "recall": 0.99108,
+      "f1_score": 0.99502
+    }
+  },
+  "confusion_matrix": [
+    [
+      976,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1132,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1025,
+      2,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1008,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      981,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0,
+      888,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      5,
+      0,
+      0,
+      1,
+      1,
+      949,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1024,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      972,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      7,
+      0,
+      0,
+      0,
+      0,
+      1000
+    ]
+  ],
+  "typical_20_misclassified_samples": [
+    {
+      "rank": 1,
+      "test_index": 1901,
+      "true_label": 9,
+      "predicted_label": 4,
+      "predicted_confidence": 0.9901,
+      "true_class_probability": 0.0087
+    },
+    {
+      "rank": 2,
+      "test_index": 9698,
+      "true_label": 6,
+      "predicted_label": 1,
+      "predicted_confidence": 0.892,
+      "true_class_probability": 0.0048
+    },
+    {
+      "rank": 3,
+      "test_index": 659,
+      "true_label": 2,
+      "predicted_label": 7,
+      "predicted_confidence": 0.8121,
+      "true_class_probability": 0.1632
+    },
+    {
+      "rank": 4,
+      "test_index": 1459,
+      "true_label": 2,
+      "predicted_label": 3,
+      "predicted_confidence": 0.8644,
+      "true_class_probability": 0.0497
+    },
+    {
+      "rank": 5,
+      "test_index": 2597,
+      "true_label": 5,
+      "predicted_label": 3,
+      "predicted_confidence": 0.701,
+      "true_class_probability": 0.2987
+    },
+    {
+      "rank": 6,
+      "test_index": 445,
+      "true_label": 6,
+      "predicted_label": 0,
+      "predicted_confidence": 0.8525,
+      "true_class_probability": 0.1438
+    },
+    {
+      "rank": 7,
+      "test_index": 6576,
+      "true_label": 7,
+      "predicted_label": 1,
+      "predicted_confidence": 0.9894,
+      "true_class_probability": 0.006
+    },
+    {
+      "rank": 8,
+      "test_index": 8316,
+      "true_label": 7,
+      "predicted_label": 2,
+      "predicted_confidence": 0.8227,
+      "true_class_probability": 0.177
+    },
+    {
+      "rank": 9,
+      "test_index": 8382,
+      "true_label": 0,
+      "predicted_label": 2,
+      "predicted_confidence": 0.5521,
+      "true_class_probability": 0.3925
+    },
+    {
+      "rank": 10,
+      "test_index": 1438,
+      "true_label": 0,
+      "predicted_label": 5,
+      "predicted_confidence": 0.4913,
+      "true_class_probability": 0.4699
+    },
+    {
+      "rank": 11,
+      "test_index": 8325,
+      "true_label": 0,
+      "predicted_label": 6,
+      "predicted_confidence": 0.4495,
+      "true_class_probability": 0.4285
+    },
+    {
+      "rank": 12,
+      "test_index": 6597,
+      "true_label": 0,
+      "predicted_label": 7,
+      "predicted_confidence": 0.6695,
+      "true_class_probability": 0.3081
+    },
+    {
+      "rank": 13,
+      "test_index": 5955,
+      "true_label": 3,
+      "predicted_label": 8,
+      "predicted_confidence": 0.9905,
+      "true_class_probability": 0.0036
+    },
+    {
+      "rank": 14,
+      "test_index": 2130,
+      "true_label": 4,
+      "predicted_label": 9,
+      "predicted_confidence": 0.9779,
+      "true_class_probability": 0.0208
+    },
+    {
+      "rank": 15,
+      "test_index": 1232,
+      "true_label": 9,
+      "predicted_label": 4,
+      "predicted_confidence": 0.9778,
+      "true_class_probability": 0.0204
+    },
+    {
+      "rank": 16,
+      "test_index": 1878,
+      "true_label": 8,
+      "predicted_label": 3,
+      "predicted_confidence": 0.96,
+      "true_class_probability": 0.0348
+    },
+    {
+      "rank": 17,
+      "test_index": 4740,
+      "true_label": 3,
+      "predicted_label": 5,
+      "predicted_confidence": 0.9283,
+      "true_class_probability": 0.0711
+    },
+    {
+      "rank": 18,
+      "test_index": 2414,
+      "true_label": 9,
+      "predicted_label": 4,
+      "predicted_confidence": 0.9265,
+      "true_class_probability": 0.0661
+    },
+    {
+      "rank": 19,
+      "test_index": 9679,
+      "true_label": 6,
+      "predicted_label": 1,
+      "predicted_confidence": 0.8616,
+      "true_class_probability": 0.0031
+    },
+    {
+      "rank": 20,
+      "test_index": 359,
+      "true_label": 9,
+      "predicted_label": 4,
+      "predicted_confidence": 0.833,
+      "true_class_probability": 0.1556
+    }
+  ],
+  "key_insights_vi": [
+    "Mô hình AF 1.0 đạt độ chính xác 99.55% trên 10.000 ảnh Test độc lập (chỉ sai 45 mẫu).",
+    "Các cặp nhầm lẫn nhiều nhất tập trung ở các chữ số có hình thái nét viết tay gần giống nhau: 9 -> 4 (7 ca), 6 -> 1 (5 ca), 2 -> 7 (4 ca), 2 -> 3 (2 ca), 5 -> 3 (2 ca).",
+    "Độ tự tin trung bình trên mẫu đoán đúng đạt mức rất cao (99.68%), trong khi trên mẫu đoán sai thấp hơn rõ rệt (73.37%), cho thấy phân phối xác suất đầu ra đáng tin cậy."
+  ]
+}

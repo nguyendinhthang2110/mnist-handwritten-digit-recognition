@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhận Dạng Chữ Số Viết Tay MNIST — BTL Học Sâu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    #drawCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #000000;
+    }
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
+          9
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Hệ thống Nhận dạng Chữ số Viết tay MNIST
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Thực nghiệm 10 phiên bản mô hình (A 1.0 → AF 1.0) • Chuẩn hóa [0, 1] • Zero Data Leakage
+          </p>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-xl">
+        <button id="btn-tab-1" onclick="switchTab(1)" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">
+          1. Test nhận dạng thực tế
+        </button>
+        <button id="btn-tab-2" onclick="switchTab(2)" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          2. Bảng so sánh (Checklist)
+        </button>
+        <button id="btn-tab-3" onclick="switchTab(3)" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          3. Thống kê & Phân tích lỗi
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TEST NHẬN DẠNG CHỮ SỐ THỰC TẾ                               -->
+    <!-- =================================================================== -->
+    <section id="tab-1" class="space-y-6">
+      <!-- Top bar: chọn mô hình + lấy mẫu ngẫu nhiên -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+          <label for="modelSelect" class="text-sm font-bold text-slate-700 whitespace-nowrap">
+            Phiên bản mô hình suy luận:
+          </label>
+          <select id="modelSelect" onchange="onModelChange()" class="w-full sm:max-w-lg rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="best">Đang tải danh sách mô hình...</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="btnRandomSample" onclick="loadRandomTestSample()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Lấy ngẫu nhiên 1 mẫu từ tập Test MNIST
+          </button>
+        </div>
+      </div>
+
+      <!-- Thông báo lỗi / trạng thái -->
+      <div id="alertBox" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
+
+      <!-- Grid 2 cột chính: Trái (Input: Canvas + Upload) | Phải (Output: Prediction + Bar Chart) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- CỘT TRÁI: VẼ TAY + UPLOAD ẢNH -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Khung Bảng vẽ -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Bảng vẽ chữ số trực tiếp</h2>
+                <p class="text-xs text-slate-500">Vẽ bằng chuột hoặc cảm ứng (nét trắng trên nền đen chuẩn MNIST)</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <label for="brushSize" class="font-medium">Độ dày nét:</label>
+                <input id="brushSize" type="range" min="10" max="28" value="18" class="w-20 accent-blue-600">
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <div class="p-2 bg-slate-900 rounded-2xl shadow-inner border-2 border-slate-800">
+                <canvas id="drawCanvas" width="280" height="280" class="rounded-xl block"></canvas>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
+                <button id="btnClearCanvas" onclick="clearCanvas()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                  Xóa bảng vẽ
+                </button>
+                <button id="btnPredictCanvas" onclick="predictFromCanvas()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md shadow-blue-500/20 transition">
+                  Nhận dạng ngay
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khung Upload ảnh chụp thực tế -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow">
+            <h2 class="text-base font-bold text-slate-900">Upload ảnh chữ số viết tay thực tế</h2>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">
+              Hỗ trợ ảnh chụp giấy trắng mực đen/xanh — tự động chuyển xám, đảo nền sáng, cắt bounding box và căn giữa 28×28 chuẩn MNIST.
+            </p>
+
+            <label for="fileUpload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl cursor-pointer bg-slate-50 hover:bg-blue-50/40 transition p-4 text-center">
+              <svg class="w-8 h-8 text-blue-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <span id="uploadLabel" class="text-sm font-semibold text-slate-700">Chọn file ảnh (.png, .jpg, .jpeg, .webp)</span>
+              <span class="text-xs text-slate-400 mt-1">Ảnh sẽ tự động tiền xử lý và nhận dạng ngay sau khi chọn</span>
+              <input id="fileUpload" type="file" accept="image/*" class="hidden" onchange="predictFromUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: KẾT QUẢ DỰ ĐOÁN & BIỂU ĐỒ XÁC SUẤT 10 LỚP -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow h-full flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h2 class="text-base font-bold text-slate-900">Kết quả Nhận dạng</h2>
+                <span id="activeModelBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                  AF 1.0
+                </span>
+              </div>
+
+              <!-- Khối kết quả chính + ảnh sau tiền xử lý 28x28 -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mb-5">
+                <!-- Chữ số dự đoán cỡ lớn -->
+                <div class="sm:col-span-7 bg-gradient-to-br from-slate-50 to-blue-50/60 border border-slate-200 rounded-2xl p-4 text-center">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Chữ số dự đoán</div>
+                  <div id="predictedDigit" class="text-7xl font-extrabold text-blue-700 my-1 leading-none">—</div>
+                  <div id="groundTruthBadge" class="hidden mt-2 inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full"></div>
+
+                  <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                      <div class="text-[11px] text-slate-500 font-medium">Độ tin cậy</div>
+                      <div id="confidenceVal" class="text-lg font-extrabold text-emerald-600">—</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                      <div class="text-[11px] text-slate-500 font-medium">Thời gian suy luận</div>
+                      <div id="latencyVal" class="text-lg font-extrabold text-indigo-600">—</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Ảnh sau tiền xử lý 28x28 -->
+                <div class="sm:col-span-5 flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                  <div class="text-xs font-bold text-slate-700 mb-2">Ảnh sau tiền xử lý (28×28)</div>
+                  <div class="w-36 h-36 bg-black rounded-xl border border-slate-700 overflow-hidden flex items-center justify-center">
+                    <img id="preprocessedPreview" src="" alt="Ảnh 28x28 sau tiền xử lý" class="hidden w-full h-full object-contain pixelated" />
+                    <span id="preprocessedPlaceholder" class="text-xs text-slate-400 px-3 text-center">Chưa có ảnh đầu vào</span>
+                  </div>
+                  <div id="preprocessMeta" class="text-[11px] text-slate-500 mt-2 text-center min-h-[28px]">
+                    Hiển thị chính xác đầu vào đưa vào mạng nơ-ron
+                  </div>
+                </div>
+              </div>
+
+              <!-- Biểu đồ cột xác suất 10 lớp (0-9) -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-bold text-slate-800">Phân phối xác suất 10 lớp (0 – 9)</h3>
+                  <span class="text-xs text-slate-400">Đơn vị: %</span>
+                </div>
+                <div class="h-56 w-full">
+                  <canvas id="probChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+              <span>Mẹo: Đổi dropdown ở trên để so sánh ngay <b>A 1.0</b> và <b>AF 1.0</b> trên cùng nét vẽ này.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: BẢNG SO SÁNH MÔ HÌNH (CHECKLIST)                             -->
+    <!-- =================================================================== -->
+    <section id="tab-2" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Bảng Mô tả & Đối sánh 10 Phiên bản Mô hình (Checklist)</h2>
+          <p class="text-sm text-slate-500">Đánh giá đồng nhất trên 10.000 ảnh Test MNIST độc lập (Zero Data Leakage).</p>
+        </div>
+        <a href="/api/download-checklist" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Tải Excel Bang_Mo_Ta_Mo_Hinh_Checklist.xlsx
+        </a>
+      </div>
+
+      <!-- Biểu đồ đường so sánh Accuracy & Latency -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Tiến trình Độ chính xác (Validation vs Test Accuracy %)</h3>
+          <div class="h-72">
+            <canvas id="accTrendChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Thời gian Suy luận Trung bình (ms/ảnh) qua 10 Phiên bản</h3>
+          <div class="h-72">
+            <canvas id="latencyTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng 5 cột chuẩn Checklist -->
+      <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-sm font-bold text-slate-900">Bảng tổng hợp 5 cột theo chuẩn Checklist Bài tập lớn</h3>
+          <input id="tableSearch" type="text" oninput="filterChecklistTable()" placeholder="Lọc theo tên mô hình hoặc kỹ thuật..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-72" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-800 text-white">
+              <tr>
+                <th class="px-4 py-3 text-center font-bold w-14">STT</th>
+                <th class="px-4 py-3 text-left font-bold w-52">Tên mô hình</th>
+                <th class="px-4 py-3 text-left font-bold min-w-[260px]">Thông số (Siêu tham số)</th>
+                <th class="px-4 py-3 text-left font-bold min-w-[230px]">Kết quả đánh giá theo các chỉ số</th>
+                <th class="px-4 py-3 text-left font-bold min-w-[280px]">Chú giải</th>
+              </tr>
+            </thead>
+            <tbody id="checklistTableBody" class="divide-y divide-slate-100 bg-white">
+              <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Đang tải dữ liệu bảng Checklist...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: THỐNG KÊ & PHÂN TÍCH LỖI                                     -->
+    <!-- =================================================================== -->
+    <section id="tab-3" class="hidden space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow">
+          <div class="text-xs font-semibold text-slate-500">Mô hình đánh giá lỗi</div>
+          <div id="errModelName" class="text-2xl font-extrabold text-blue-700 mt-1">—</div>
+          <div id="errModelSub" class="text-xs text-slate-400 mt-0.5">—</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow">
+          <div class="text-xs font-semibold text-slate-500">Test Accuracy</div>
+          <div id="errTestAcc" class="text-2xl font-extrabold text-emerald-600 mt-1">—</div>
+          <div id="errCorrectCount" class="text-xs text-slate-400 mt-0.5">—</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow">
+          <div class="text-xs font-semibold text-slate-500">Tổng số mẫu dự đoán sai</div>
+          <div id="errTotalWrong" class="text-2xl font-extrabold text-rose-600 mt-1">—</div>
+          <div id="errErrorRate" class="text-xs text-slate-400 mt-0.5">—</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow">
+          <div class="text-xs font-semibold text-slate-500">Độ tự tin TB (Đúng / Sai)</div>
+          <div id="errConfSplit" class="text-xl font-extrabold text-indigo-700 mt-1">—</div>
+          <div class="text-xs text-slate-400 mt-0.5">Hiệu chuẩn xác suất Softmax</div>
+        </div>
+      </div>
+
+      <!-- Ma trận nhầm lẫn + Top cặp nhầm lẫn -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 border border-slate-200 card-shadow">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Ma trận Nhầm lẫn (Confusion Matrix) trên 10.000 ảnh Test</h3>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+            <img src="/results/confusion_matrix.png" alt="Ma trận nhầm lẫn MNIST" class="w-full h-auto block" />
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 card-shadow flex flex-col">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Top cặp chữ số dễ bị nhận nhầm nhất</h3>
+          <p class="text-xs text-slate-500 mb-3">Sắp xếp theo số ca nhầm thực tế (Nhãn thực → Nhãn đoán)</p>
+          <div id="topPairsList" class="space-y-2.5 flex-1 overflow-y-auto pr-1"></div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Nhận xét phân tích lỗi</h4>
+            <ul id="errorInsightsList" class="text-xs text-slate-600 space-y-1.5 list-disc pl-4"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lưới 20 mẫu dự đoán sai điển hình -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">20 Mẫu Dự đoán Sai Điển hình trên Tập Test MNIST</h3>
+            <p class="text-xs text-slate-500">Hiển thị ảnh 28×28 thực tế cùng nhãn gốc, nhãn dự đoán sai và độ tự tin Softmax.</p>
+          </div>
+          <a href="/results/misclassified_samples.png" target="_blank" class="text-xs font-bold text-blue-600 hover:text-blue-800 underline">
+            Mở ảnh lưới gốc độ phân giải cao ↗
+          </a>
+        </div>
+
+        <div id="misclassifiedGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    Dự án Nhận dạng Chữ số Viết tay MNIST (PyTorch + FastAPI) — Đầy đủ 10 mô hình từ A 1.0 đến AF 1.0
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    let dashboardCache = null;
+    let currentPreprocessedBase64 = null;
+    let currentGroundTruth = null;
+    let probChartInstance = null;
+    let accChartInstance = null;
+    let latencyChartInstance = null;
+
+    // -----------------------------------------------------------------------
+    // 1. QUẢN LÝ CHUYỂN TAB
+    // -----------------------------------------------------------------------
+    function switchTab(tabNum) {
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`tab-${n}`).classList.toggle('hidden', n !== tabNum);
+        const btn = document.getElementById(`btn-tab-${n}`);
+        if (n === tabNum) {
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (tabNum === 2 && dashboardCache) {
+        renderTab2Charts();
+      }
+    }
+
+    function showAlert(msg, type = 'error') {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      if (type === 'error') {
+        box.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      } else {
+        box.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      }
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. BẢNG VẼ CANVAS (CHUỘT + CẢM ỨNG)
+    // -----------------------------------------------------------------------
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let lastPos = null;
+
+    function resetCanvasPixels() {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height),
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      lastPos = getPointerPos(e);
+      ctx.beginPath();
+      ctx.fillStyle = '#FFFFFF';
+      const r = Number(document.getElementById('brushSize').value) / 2;
+      ctx.arc(lastPos.x, lastPos.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Number(document.getElementById('brushSize').value);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lastPos.x, lastPos.y);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      lastPos = pos;
+    }
+
+    function endDraw() {
+      isDrawing = false;
+      lastPos = null;
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    function clearCanvas() {
+      resetCanvasPixels();
+      hideAlert();
+      currentGroundTruth = null;
+      document.getElementById('groundTruthBadge').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. BIỂU ĐỒ XÁC SUẤT 10 LỚP (TAB 1)
+    // -----------------------------------------------------------------------
+    function initProbChart() {
+      const chartCtx = document.getElementById('probChart').getContext('2d');
+      probChartInstance = new Chart(chartCtx, {
+        type: 'bar',
+        data: {
+          labels: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+          datasets: [{
+            label: 'Xác suất (%)',
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            backgroundColor: Array(10).fill('#cbd5e1'),
+            borderRadius: 6,
+            borderSkipped: false,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 280 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Lớp ${ctx.label}: ${ctx.parsed.y.toFixed(2)}%`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: (v) => `${v}%` },
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { weight: 'bold', size: 13 } },
+            },
+          },
+        },
+      });
+    }
+
+    function updatePredictionUI(prediction, preprocessedImg, metaText = null, groundTruth = null) {
+      document.getElementById('predictedDigit').textContent = prediction.predicted_digit;
+      document.getElementById('confidenceVal').textContent = `${prediction.confidence_percent.toFixed(2)}%`;
+      document.getElementById('latencyVal').textContent = `${prediction.inference_time_ms.toFixed(2)} ms`;
+      document.getElementById('activeModelBadge').textContent = prediction.model_name;
+
+      if (preprocessedImg) {
+        currentPreprocessedBase64 = preprocessedImg;
+        const imgEl = document.getElementById('preprocessedPreview');
+        imgEl.src = preprocessedImg;
+        imgEl.classList.remove('hidden');
+        document.getElementById('preprocessedPlaceholder').classList.add('hidden');
+      }
+
+      if (metaText) {
+        document.getElementById('preprocessMeta').textContent = metaText;
+      }
+
+      const gtBadge = document.getElementById('groundTruthBadge');
+      if (groundTruth !== null && groundTruth !== undefined) {
+        currentGroundTruth = groundTruth;
+        const isCorrect = prediction.predicted_digit === groundTruth;
+        gtBadge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+        if (isCorrect) {
+          gtBadge.classList.add('bg-emerald-100', 'text-emerald-800');
+          gtBadge.textContent = `✓ Khớp nhãn thực tế MNIST: ${groundTruth}`;
+        } else {
+          gtBadge.classList.add('bg-rose-100', 'text-rose-800');
+          gtBadge.textContent = `✗ Nhãn thực tế MNIST là: ${groundTruth}`;
+        }
+      } else if (groundTruth === null) {
+        currentGroundTruth = null;
+        gtBadge.classList.add('hidden');
+      }
+
+      // Cập nhật biểu đồ cột xác suất
+      const probs = prediction.probabilities;
+      const colors = probs.map((_, i) => (i === prediction.predicted_digit ? '#2563eb' : '#cbd5e1'));
+      probChartInstance.data.datasets[0].data = probs;
+      probChartInstance.data.datasets[0].backgroundColor = colors;
+      probChartInstance.update();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. GỌI API NHẬN DẠNG (CANVAS / UPLOAD / RANDOM / ĐỔI MÔ HÌNH)
+    // -----------------------------------------------------------------------
+    async function predictFromCanvas() {
+      hideAlert();
+      const modelKey = document.getElementById('modelSelect').value;
+      const dataUrl = canvas.toDataURL('image/png');
+      try {
+        const res = await fetch('/api/predict-canvas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image_data: dataUrl, model_key: modelKey }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.error || data.detail || 'Có lỗi khi nhận dạng nét vẽ.');
+          return;
+        }
+        updatePredictionUI(
+          data.prediction,
+          data.preprocessed_image,
+          'Đã cắt bounding box & căn giữa trọng tâm 28×28 chuẩn MNIST',
+          null
+        );
+      } catch (err) {
+        showAlert('Không kết nối được tới máy chủ suy luận.');
+      }
+    }
+
+    async function predictFromUpload(event) {
+      hideAlert();
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('uploadLabel').textContent = `Đã chọn: ${file.name}`;
+
+      const modelKey = document.getElementById('modelSelect').value;
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('model_key', modelKey);
+
+      try {
+        const res = await fetch('/api/predict-upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.error || data.detail || 'Không thể xử lý ảnh tải lên.');
+          return;
+        }
+        const invText = data.preprocess_info.inverted_background
+          ? 'Đã tự động đảo nền sáng → nền đen, cắt bbox & căn giữa 28×28'
+          : 'Đã chuẩn hóa xám, cắt bbox & căn giữa 28×28 chuẩn MNIST';
+        updatePredictionUI(data.prediction, data.preprocessed_image, invText, null);
+      } catch (err) {
+        showAlert('Lỗi kết nối khi tải ảnh lên server.');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function loadRandomTestSample() {
+      hideAlert();
+      const modelKey = document.getElementById('modelSelect').value;
+      try {
+        const res = await fetch(`/api/random-test-sample?model_key=${encodeURIComponent(modelKey)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.detail || 'Không lấy được mẫu ngẫu nhiên.');
+          return;
+        }
+        // Vẽ luôn mẫu MNIST lên canvas để người dùng thấy trực quan
+        const img = new Image();
+        img.onload = () => {
+          resetCanvasPixels();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = data.raw_mnist_28x28_base64;
+
+        updatePredictionUI(
+          data.prediction,
+          data.preprocessed_image,
+          `Mẫu tập Test MNIST #${data.test_index} (28×28 chuẩn hóa [0, 1])`,
+          data.true_label
+        );
+      } catch (err) {
+        showAlert('Lỗi kết nối khi lấy mẫu ngẫu nhiên từ tập Test.');
+      }
+    }
+
+    async function onModelChange() {
+      const modelKey = document.getElementById('modelSelect').value;
+      if (!currentPreprocessedBase64) return;
+      try {
+        const res = await fetch('/api/predict-preprocessed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            preprocessed_image: currentPreprocessedBase64,
+            model_key: modelKey,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          updatePredictionUI(data.prediction, null, null, currentGroundTruth);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RENDER DỮ LIỆU TAB 2 & TAB 3
+    // -----------------------------------------------------------------------
+    function renderChecklistTable(rows, bestName) {
+      const tbody = document.getElementById('checklistTableBody');
+      tbody.innerHTML = rows.map((r) => {
+        const isBest = r.ten_mo_hinh.startsWith(bestName);
+        const rowClass = isBest ? 'bg-emerald-50/70' : 'hover:bg-slate-50';
+        const badge = isBest
+          ? `<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-600 text-white">★ BEST MODEL</span>`
+          : '';
+        return `
+          <tr class="${rowClass} transition">
+            <td class="px-4 py-3 text-center font-bold text-slate-700">${r.stt}</td>
+            <td class="px-4 py-3 font-bold text-slate-900">
+              <div>${r.ten_mo_hinh}</div>
+              ${badge}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-700 leading-relaxed">${r.thong_so}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-pre-line leading-relaxed">${r.ket_qua}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 leading-relaxed">${r.chu_giai}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterChecklistTable() {
+      if (!dashboardCache) return;
+      const q = document.getElementById('tableSearch').value.trim().toLowerCase();
+      const bestName = dashboardCache.experiments_data.best_model_summary.model_name;
+      const filtered = dashboardCache.checklist_rows.filter((r) =>
+        `${r.ten_mo_hinh} ${r.thong_so} ${r.chu_giai}`.toLowerCase().includes(q)
+      );
+      renderChecklistTable(filtered, bestName);
+    }
+
+    function renderTab2Charts() {
+      const exps = dashboardCache.experiments_data.experiments;
+      const labels = exps.map((e) => e.model_name);
+      const valAccs = exps.map((e) => +(e.best_val_accuracy * 100).toFixed(2));
+      const testAccs = exps.map((e) => e.test_metrics.test_accuracy_percent);
+      const latencies = exps.map((e) => e.test_metrics.avg_inference_time_ms_per_image);
+
+      if (accChartInstance) accChartInstance.destroy();
+      accChartInstance = new Chart(document.getElementById('accTrendChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Test Accuracy (%)',
+              data: testAccs,
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              borderWidth: 3,
+              pointRadius: 4.5,
+              tension: 0.25,
+              fill: true,
+            },
+            {
+              label: 'Validation Accuracy (%)',
+              data: valAccs,
+              borderColor: '#10b981',
+              borderDash: [5, 4],
+              borderWidth: 2,
+              pointRadius: 3.5,
+              tension: 0.25,
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 96.5, max: 100, ticks: { callback: (v) => `${v}%` } },
+          },
+        },
+      });
+
+      if (latencyChartInstance) latencyChartInstance.destroy();
+      latencyChartInstance = new Chart(document.getElementById('latencyTrendChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Thời gian suy luận TB (ms/ảnh)',
+              data: latencies,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.15)',
+              borderWidth: 3,
+              pointRadius: 4.5,
+              tension: 0.25,
+              fill: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: (v) => `${v} ms` } },
+          },
+        },
+      });
+    }
+
+    function renderTab3(errorData, misSamples) {
+      document.getElementById('errModelName').textContent = errorData.evaluated_model;
+      document.getElementById('errModelSub').textContent = errorData.short_title;
+      document.getElementById('errTestAcc').textContent = `${errorData.test_accuracy_percent.toFixed(2)}%`;
+      document.getElementById('errCorrectCount').textContent = `${errorData.total_correct.toLocaleString()} / ${errorData.test_set_size.toLocaleString()} mẫu đúng`;
+      document.getElementById('errTotalWrong').textContent = `${errorData.total_misclassified} mẫu`;
+      document.getElementById('errErrorRate').textContent = `Tỷ lệ lỗi chỉ ${errorData.test_error_rate_percent.toFixed(2)}%`;
+
+      const cs = errorData.confidence_statistics;
+      document.getElementById('errConfSplit').textContent =
+        `${(cs.mean_confidence_on_correct * 100).toFixed(1)}% / ${(cs.mean_confidence_on_misclassified * 100).toFixed(1)}%`;
+
+      // Top cặp nhầm lẫn
+      const topPairs = errorData.top_10_confused_digit_pairs || [];
+      const maxCount = topPairs.length ? topPairs[0].count : 1;
+      document.getElementById('topPairsList').innerHTML = topPairs.map((p, idx) => {
+        const widthPct = Math.round((p.count / maxCount) * 100);
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
+              <span>#${idx + 1}: Chữ số <span class="text-blue-700">${p.true_digit}</span> → nhầm thành <span class="text-rose-600">${p.predicted_digit}</span></span>
+              <span class="text-rose-600">${p.count} ca (${p.share_of_total_errors_percent}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full" style="width: ${widthPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('errorInsightsList').innerHTML = (errorData.key_insights_vi || [])
+        .map((txt) => `<li>${txt}</li>`)
+        .join('');
+
+      // Lưới 20 mẫu dự đoán sai
+      document.getElementById('misclassifiedGrid').innerHTML = misSamples.map((s) => `
+        <div class="rounded-xl border border-rose-200 bg-rose-50/30 p-2.5 flex flex-col items-center text-center hover:shadow-md transition">
+          <div class="text-[11px] font-bold text-slate-500 mb-1.5">Test #${s.test_index}</div>
+          <img src="${s.image_base64}" alt="Mẫu sai #${s.test_index}" class="w-24 h-24 rounded-lg border border-slate-700 bg-black pixelated mb-2" />
+          <div class="text-xs font-extrabold text-slate-900">
+            Thực: <span class="text-emerald-700">${s.true_label}</span> → Đoán: <span class="text-rose-600">${s.predicted_label}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">
+            Conf(${s.predicted_label}): <b>${(s.predicted_confidence * 100).toFixed(1)}%</b>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. KHỞI TẠO ỨNG DỤNG
+    // -----------------------------------------------------------------------
+    async function bootstrapApp() {
+      resetCanvasPixels();
+      initProbChart();
+      try {
+        const res = await fetch('/api/dashboard-data');
+        dashboardCache = await res.json();
+
+        // Populate dropdown mô hình
+        const selectEl = document.getElementById('modelSelect');
+        selectEl.innerHTML = dashboardCache.available_models
+          .map((m) => `<option value="${m.key}">${m.label}</option>`)
+          .join('');
+
+        renderChecklistTable(
+          dashboardCache.checklist_rows,
+          dashboardCache.experiments_data.best_model_summary.model_name
+        );
+        renderTab3(dashboardCache.error_analysis, dashboardCache.misclassified_samples_interactive);
+
+        // Tự động nạp 1 mẫu Test MNIST ngẫu nhiên lần đầu để giao diện sống động ngay lập tức
+        await loadRandomTestSample();
+      } catch (err) {
+        showAlert('Không thể tải dữ liệu bảng điều khiển từ backend.');
+      }
+    }
+
+    bootstrapApp();
+  </script>
+</body>
+</html>
